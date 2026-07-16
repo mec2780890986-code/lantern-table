@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#15120f" />
+    <meta name="description" content="提灯桌：为小型 D&D 团准备的自部署共享桌面。" />
+    <title>提灯桌 · 烬落堡之夜</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"><span></span></div>
+          <div><strong>提灯桌</strong><small>LANTERN TABLE</small></div>
+        </div>
+        <div class="campaign-title">
+          <span class="eyebrow">当前战役</span>
+          <div id="campaignName" class="plain-title inline-title" role="textbox" aria-label="战役名称" title="DM 可直接修改战役名称"></div>
+        </div>
+        <div class="session-tools">
+          <span id="connectionBadge" class="connection"><i></i> 同步中</span>
+          <button id="inviteButton" class="ghost-button">邀请同伴</button>
+          <button id="accountButton" class="account-button" aria-label="打开身份菜单"><span id="accountInitial">旅</span><b id="accountName">未加入</b></button>
+          <button id="themeButton" class="icon-button theme-button" type="button" aria-label="切换界面主题" title="切换界面主题">☼</button>
+          <button id="settingsButton" class="icon-button" aria-label="打开战役设置">⚙</button>
+        </div>
+      </header>
+
+      <section id="workspace" class="workspace">
+        <aside class="left-rail panel">
+          <div id="roleBanner" class="role-banner"><span>PL</span><div><small>当前身份</small><strong>玩家桌边</strong></div></div>
+          <details class="rail-section" open>
+            <summary><span>队伍与角色</span><i id="onlineCount" class="counter">3</i></summary>
+            <div id="partyList" class="party-list"></div>
+            <button id="addCharacterButton" class="rail-add dm-only">＋ 添加角色</button>
+          </details>
+          <details class="rail-section" open>
+            <summary><span>地图工具</span><i>协作</i></summary>
+            <div class="tool-stack">
+              <button id="selectToolButton" class="tool-button active"><span>⌖</span><div><strong>选择工具</strong><small>移动和调整棋子</small></div></button>
+              <button id="brushButton" class="tool-button"><span>✎</span><div><strong>地图画笔</strong><small>标记路线与区域</small></div></button>
+              <button id="measureButton" class="tool-button"><span>⌁</span><div><strong>测量距离</strong><small>拖动查看方格距离</small></div></button>
+              <button id="pingButton" class="tool-button"><span>◎</span><div><strong>地图信标</strong><small>点击提醒所有人</small></div></button>
+              <button id="fogButton" class="tool-button dm-only"><span>◩</span><div><strong>战争迷雾</strong><small>拖拽框选揭示区域</small></div></button>
+              <label class="tool-button file-button dm-only"><span>▧</span><div><strong>更换地图</strong><small>PNG / JPG / WebP</small></div><input id="mapUpload" type="file" accept="image/png,image/jpeg,image/webp" /></label>
+              <button id="gridButton" class="tool-button dm-only"><span>#</span><div><strong>方格网</strong><small id="gridStatus">已经开启</small></div></button>
+            </div>
+            <div id="drawOptions" class="draw-options hidden">
+              <span id="brushPermissionNote">共享画笔</span><button data-draw-color="#d9b96e" class="active gold" aria-label="金色画笔"></button><button data-draw-color="#b85c4a" class="red" aria-label="红色画笔"></button><button data-draw-color="#73a3aa" class="blue" aria-label="蓝色画笔"></button><button id="undoDrawingButton">撤销</button><button id="clearDrawingsButton" class="dm-only">清空</button>
+            </div>
+          </details>
+          <details class="rail-section dm-only">
+            <summary><span>遭遇管理</span><i>02</i></summary>
+            <div class="tool-stack">
+              <button id="addEnemyButton" class="tool-button"><span>✦</span><div><strong>添加敌人</strong><small>加入战场和先攻表</small></div></button>
+              <button id="editCombatButton" class="tool-button"><span>≡</span><div><strong>编辑先攻</strong><small>排序、分数与自动投掷</small></div></button>
+              <button id="resetCombatButton" class="tool-button"><span>↺</span><div><strong>重置战斗</strong><small>回到第 1 轮第 1 位</small></div></button>
+            </div>
+          </details>
+          <details class="rail-section player-only" open>
+            <summary><span>我的行动</span><i>03</i></summary>
+            <div class="player-shortcuts"><button data-player-roll="1d20">检定 D20</button><button data-player-roll="1d20+5">熟练检定</button><button id="focusCharacterButton">查看角色</button></div>
+          </details>
+          <div class="session-note">
+            <span class="seal">Ⅲ</span>
+            <div><small>第 3 次游戏</small><p>“钟声停下前，别相信镜子里的影子。”</p></div>
+          </div>
+        </aside>
+
+        <section class="table-stage">
+          <div class="scene-bar">
+            <div><span class="location-pin">⌖</span><div><span class="eyebrow">当前场景</span><h1 id="sceneName" class="inline-title" title="DM 可直接修改场景名称"></h1></div></div>
+            <div class="scene-actions">
+              <div class="rail-toggles" aria-label="侧栏布局">
+                <button id="toggleLeftRailButton" class="rail-toggle" type="button" aria-label="收起队伍侧栏" title="收起或展开队伍侧栏">◧</button>
+                <button id="toggleRightRailButton" class="rail-toggle" type="button" aria-label="收起资料侧栏" title="收起或展开资料侧栏">◨</button>
+              </div>
+              <button id="centerMapButton" class="small-button" title="把所有玩家棋子的中心移动到地图中央">定位队伍</button>
+              <span id="roundPill" class="round-pill">第 2 轮</span>
+            </div>
+          </div>
+          <div id="mapBoard" class="map-board" aria-label="共享战斗地图">
+            <div class="archive-evidence" aria-hidden="true">
+              <span class="evidence-note evidence-note-a"><i>⌂</i><b>北侧门廊</b><small>石门 · 草图 07</small></span>
+              <span class="evidence-note evidence-note-b"><i>▧</i><b>祭坛箱柜</b><small>封蜡已破损</small></span>
+              <span class="evidence-note evidence-note-c"><i>☠</i><b>无名标本</b><small>档案 B-12</small></span>
+              <span class="evidence-note evidence-note-d"><i>≋</i><b>调查手记</b><small>钟声来自地下</small></span>
+            </div>
+            <div id="mapCanvas" class="map-canvas">
+              <div class="terrain" aria-hidden="true">
+                <div class="ruin ruin-a"></div><div class="ruin ruin-b"></div><div class="ruin ruin-c"></div>
+                <div class="path-mark path-a"></div><div class="path-mark path-b"></div>
+                <div class="altar">✧</div>
+              </div>
+              <img id="mapImage" class="map-image hidden" alt="当前场景地图" draggable="false" />
+              <div id="gridLayer" class="grid-layer" aria-hidden="true"></div>
+              <canvas id="drawLayer" class="draw-layer" aria-label="地图标记层"></canvas>
+              <div id="fogLayer" class="fog-layer" aria-hidden="true"></div>
+              <div id="tokenLayer" class="token-layer"></div>
+              <div id="pingLayer" class="ping-layer" aria-live="polite"></div>
+              <div id="selectionRect" class="selection-rect hidden"></div>
+            </div>
+            <div class="map-legend"><span><i class="ally-dot"></i>队伍</span><span><i class="enemy-dot"></i>敌对</span><span>拖动棋子移动</span></div>
+            <div class="map-controls" aria-label="地图视图控制">
+              <button id="zoomOutButton" aria-label="缩小地图">−</button>
+              <span id="zoomLabel">100%</span>
+              <button id="zoomInButton" aria-label="放大地图">＋</button>
+              <button id="resetViewButton" aria-label="重置地图视图">⌂</button>
+              <button id="lockMapButton" class="active" aria-label="锁定地图">锁定</button>
+            </div>
+            <div id="fogHint" class="fog-hint">迷雾框选已开启 · 拖动选择区域，起点决定揭示或遮蔽</div>
+            <div id="mapToolHint" class="map-tool-hint"></div>
+          </div>
+          <div class="combat-strip"><div class="turn-order" id="turnOrder"></div><button id="endTurnButton" class="end-turn-button">等待回合</button></div>
+        </section>
+
+        <aside class="right-rail panel">
+          <div class="tabs" role="tablist">
+            <button class="tab active" data-tab="character">角色</button>
+            <button class="tab" data-tab="journal">记录</button>
+            <button class="tab dm-only" data-tab="enemies">敌人</button>
+          </div>
+          <div id="characterPanel" class="tab-panel active"></div>
+          <div id="journalPanel" class="tab-panel"></div>
+          <div id="enemiesPanel" class="tab-panel"></div>
+        </aside>
+      </section>
+
+      <section class="bottom-dock panel">
+        <div class="log-panel">
+          <div class="dock-heading"><span class="eyebrow">桌边记录</span><button id="clearUnread" class="text-button">回到最新</button></div>
+          <div id="gameLog" class="game-log" aria-live="polite"></div>
+          <form id="chatForm" class="chat-form"><input id="chatInput" maxlength="500" placeholder="说点什么，或描述你的行动……" autocomplete="off" /><button>发送</button></form>
+        </div>
+        <div class="dice-panel">
+          <div class="dock-heading"><span class="eyebrow">掷骰盘</span><span id="rollModeLabel">普通</span></div>
+          <div class="mode-switch"><button data-mode="normal" class="active">普通</button><button data-mode="advantage">优势</button><button data-mode="disadvantage">劣势</button></div>
+          <div class="dice-row"><button data-die="1d4">D4</button><button data-die="1d6">D6</button><button data-die="1d8">D8</button><button data-die="1d10">D10</button><button data-die="1d12">D12</button><button data-die="1d20" class="primary-die">D20</button></div>
+          <form id="diceForm" class="dice-form"><input id="diceInput" value="1d20+5" aria-label="骰子表达式" /><button>投掷</button></form>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="joinDialog" class="modal" open>
+      <form id="joinForm" method="dialog" class="modal-card">
+        <div class="modal-sigil"><span></span></div>
+        <span class="eyebrow">私人跑团房间</span><h2>在提灯旁落座</h2>
+        <p>输入房间号、房间密码和桌边称呼。DM 还需要该房间的 DM 密码。</p>
+        <div id="releaseNotice" class="release-notice" hidden></div>
+        <div class="room-join-grid"><label>房间号<input id="joinRoomInput" required maxlength="40" pattern="[A-Za-z0-9_-]+" /></label><label>房间密码<input id="roomPasswordInput" type="password" required minlength="4" placeholder="至少 4 个字符" /></label></div>
+        <label>你的称呼<input id="nameInput" required maxlength="20" placeholder="例如：莉娅" value="莉娅" /></label>
+        <div class="role-choice"><button type="button" data-role="player" class="active">我是玩家</button><button type="button" data-role="dm">我是 DM</button></div>
+        <label id="dmKeyField" class="hidden">房间 DM 密码<input id="dmKeyInput" type="password" minlength="4" placeholder="输入该房间的 DM 密码" /></label>
+        <label id="createRoomField" class="create-room-field hidden"><input id="createRoomInput" type="checkbox" /> 房间不存在时创建新房间</label>
+        <button class="enter-button" type="submit">进入桌边</button>
+        <small>房间 <b id="roomCode"></b> · 无需注册</small>
+      </form>
+    </dialog>
+
+    <dialog id="settingsDialog" class="modal">
+      <form method="dialog" class="modal-card settings-card">
+        <button class="modal-close" aria-label="关闭">×</button><span class="eyebrow">战役管理</span><h2>保存与迁移</h2>
+        <p>完整战役包包含角色、棋子、聊天、地图图片、棋子图片和迷雾状态。</p>
+        <section class="theme-settings" aria-labelledby="themeSettingsTitle">
+          <div><span class="eyebrow">仅影响当前设备</span><h3 id="themeSettingsTitle">界面主题</h3></div>
+          <div class="theme-choice-grid">
+            <button type="button" data-theme-choice="ember"><i class="theme-swatch ember"></i><span><b>烛火羊皮</b><small>当前默认主题</small></span></button>
+            <button type="button" data-theme-choice="warroom"><i class="theme-swatch warroom"></i><span><b>冒险者作战桌</b><small>木桌、皮革抽屉与战术地图</small></span></button>
+            <button type="button" data-theme-choice="astrolabe"><i class="theme-swatch astrolabe"></i><span><b>秘法观星台</b><small>悬浮仪器、星盘与符文控制</small></span></button>
+            <button type="button" data-theme-choice="archive"><i class="theme-swatch archive"></i><span><b>地下城档案库</b><small>明亮卷宗、索引与调查批注</small></span></button>
+          </div>
+        </section>
+        <div class="settings-grid dm-only">
+          <label class="switch-row"><span><strong>允许玩家画笔</strong><small>玩家只能撤销自己的笔迹</small></span><input id="allowPlayerDrawingInput" type="checkbox" /></label>
+          <label class="switch-row"><span><strong>棋子吸附网格</strong><small>拖动时按 Alt 可临时自由移动</small></span><input id="snapToGridInput" type="checkbox" /></label>
+          <div class="map-display-config"><label>底图适配<select id="mapFitInput"><option value="contain">完整显示</option><option value="cover">铺满画布</option><option value="custom">自定义缩放</option></select></label><label>底图缩放 <b id="mapScaleValue">100%</b><input id="mapScaleInput" type="range" min="0.25" max="4" step="0.05" /></label></div>
+          <div class="grid-config"><label>横向格数<input id="gridColsInput" type="number" min="6" max="40" /></label><label>纵向格数<input id="gridRowsInput" type="number" min="4" max="30" /></label></div>
+          <button id="saveMapSettingsButton" type="button" class="settings-save">保存地图设置</button>
+        </div>
+        <div class="settings-actions dm-only"><button id="exportButton" type="button">导出完整战役包</button><label class="import-label">导入战役备份<input id="importInput" type="file" accept="application/json" /></label></div>
+        <section class="claim-manager dm-only">
+          <div><strong>玩家设备绑定</strong><small>玩家换设备或误占用了同名角色时，在这里解除绑定。</small></div>
+          <div class="claim-manager-row"><select id="playerClaimSelect" aria-label="已绑定玩家"><option value="">正在读取…</option></select><button id="resetPlayerClaimButton" type="button">解除绑定</button></div>
+        </section>
+        <div class="room-address"><small>玩家邀请地址</small><code id="inviteUrl"></code></div>
+        <small class="release-version">提灯桌 <b id="releaseVersion">v0.9.2</b></small>
+      </form>
+    </dialog>
+
+    <dialog id="accountDialog" class="modal">
+      <form method="dialog" class="modal-card account-card">
+        <button class="modal-close" aria-label="关闭">×</button><span class="eyebrow">桌边身份</span><h2 id="accountDialogName">未加入</h2>
+        <div class="account-meta"><div><small>房间号</small><strong id="accountRoom">—</strong></div><div><small>身份</small><strong id="accountRole">—</strong></div></div>
+        <button id="switchIdentityButton" type="button" class="switch-identity">切换玩家／DM 身份</button>
+        <button id="leaveRoomButton" type="button" class="leave-room-button">退出当前房间</button>
+      </form>
+    </dialog>
+
+    <dialog id="characterEditorDialog" class="modal">
+      <form id="characterEditorForm" method="dialog" class="modal-card editor-card">
+        <button class="modal-close" value="cancel" aria-label="关闭">×</button>
+        <span class="eyebrow">角色档案</span><h2>编辑角色</h2>
+        <div id="characterEditorFields"></div>
+        <div class="editor-footer"><button type="button" id="removeCharacterButton" class="danger-button dm-only">删除角色</button><button type="submit" class="enter-button">保存角色</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="combatDialog" class="modal">
+      <form id="combatForm" method="dialog" class="modal-card combat-card">
+        <button class="modal-close" value="cancel" aria-label="关闭">×</button>
+        <span class="eyebrow">遭遇管理</span><h2>先攻与行动顺序</h2>
+        <div id="combatOrderEditor" class="combat-order-editor"></div>
+        <div class="combat-editor-actions"><button id="rollInitiativeButton" type="button">自动投掷先攻</button><button type="submit">保存顺序</button></div>
+      </form>
+    </dialog>
+    <div id="diceAnimation" class="dice-animation" aria-live="polite" aria-atomic="true" aria-hidden="true">
+      <div class="dice-animation-card">
+        <div class="dice-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="dice-rune" aria-hidden="true"><span id="diceAnimationDie">D20</span></div>
+        <small id="diceAnimationActor">旅人掷骰</small>
+        <p id="diceAnimationLabel">检定</p>
+        <strong id="diceAnimationResult">20</strong>
+        <em id="diceAnimationDetail">20 + 0</em>
+      </div>
+    </div>
+    <div id="toast" class="toast" role="status"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

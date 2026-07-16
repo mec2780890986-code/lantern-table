@@ -1,0 +1,15 @@
+{
+  "name": "lantern-table",
+  "version": "0.9.2",
+  "private": true,
+  "type": "module",
+  "description": "A self-hosted lightweight tabletop for small D&D groups.",
+  "scripts": {
+    "dev": "node --watch server.mjs",
+    "start": "node server.mjs",
+    "test": "node --test tests/server.test.mjs"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

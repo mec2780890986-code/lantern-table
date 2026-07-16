@@ -1,0 +1,6 @@
+data
+outputs
+.test-data
+.git
+*.zip
+server-settings.json

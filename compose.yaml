@@ -1,0 +1,27 @@
+name: lantern-table
+
+services:
+  lantern-table:
+    build: .
+    container_name: lantern-table
+    restart: unless-stopped
+    init: true
+    ports:
+      - "3000:3000"
+    environment:
+      DM_KEY: ${DM_KEY:?请在 .env 中设置 DM_KEY}
+      ROOM_KEY: ${ROOM_KEY:?请在 .env 中设置 ROOM_KEY}
+      PORT: 3000
+      DATA_DIR: /app/data
+    volumes:
+      - lantern-data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)})"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  lantern-data:
