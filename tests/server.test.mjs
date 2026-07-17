@@ -40,11 +40,13 @@ async function act(campaign, token, type, payload = {}, spoof = {}) {
   });
 }
 
-test("client includes four persistent themes and a dice reveal", async () => {
-  const [html, app, styles] = await Promise.all([
+test("client includes four persistent themes, dice reveal, and public launcher", async () => {
+  const [html, app, styles, publicLauncher, funnelHelper] = await Promise.all([
     readFile(join(process.cwd(), "public", "index.html"), "utf8"),
     readFile(join(process.cwd(), "public", "app.js"), "utf8"),
-    readFile(join(process.cwd(), "public", "styles.css"), "utf8")
+    readFile(join(process.cwd(), "public", "styles.css"), "utf8"),
+    readFile(join(process.cwd(), "scripts", "start-public.ps1"), "utf8"),
+    readFile(join(process.cwd(), "scripts", "tailscale-funnel-admin.ps1"), "utf8")
   ]);
   assert.equal((html.match(/data-theme-choice=/g) || []).length, 4);
   assert.match(html, /id="themeButton"/);
@@ -65,6 +67,11 @@ test("client includes four persistent themes and a dice reveal", async () => {
   assert.match(html, /class="archive-evidence"/);
   assert.match(styles, /@keyframes diceToss/);
   assert.match(styles, /workspace\.left-collapsed/);
+  assert.match(publicLauncher, /Start-Process.+-Verb RunAs/);
+  assert.match(publicLauncher, /ParentProcessId/);
+  assert.match(funnelHelper, /funnel --bg 3000/);
+  assert.match(funnelHelper, /funnel reset/);
+  assert.ok(funnelHelper.includes("'https://[a-zA-Z0-9.-]+\\.ts\\.net'"));
 });
 
 test("server sessions enforce DM and player permissions", async (t) => {
@@ -81,7 +88,7 @@ test("server sessions enforce DM and player permissions", async (t) => {
 
   const health = await fetch(`${base}/api/health`);
   assert.equal(health.status, 200);
-  assert.equal((await health.json()).version, "0.9.2");
+  assert.equal((await health.json()).version, "0.9.3");
   const home = await fetch(base);
   assert.equal(home.headers.get("x-content-type-options"), "nosniff");
   assert.match(home.headers.get("content-security-policy"), /frame-ancestors 'none'/);

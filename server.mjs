@@ -20,7 +20,7 @@ try {
 } catch {}
 const dmKey = process.env.DM_KEY || localSettings.dmKey || "lantern";
 const roomKey = process.env.ROOM_KEY || localSettings.roomKey || "lantern";
-const version = "0.9.2";
+const version = "0.9.3";
 const maxUploadBytes = 8_000_000;
 const roomUploadQuotaBytes = 250_000_000;
 
