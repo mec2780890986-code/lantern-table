@@ -4,3 +4,10 @@ outputs/
 *.zip
 .env
 server-settings.json
+node_modules/
+.agents/
+.codex/
+.pnpm-store/
+*.log
+.DS_Store
+Thumbs.db

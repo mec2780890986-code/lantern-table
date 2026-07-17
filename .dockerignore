@@ -4,3 +4,11 @@ outputs
 .git
 *.zip
 server-settings.json
+.env
+node_modules
+.agents
+.codex
+.pnpm-store
+*.log
+.DS_Store
+Thumbs.db
