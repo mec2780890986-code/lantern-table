@@ -67,6 +67,10 @@ test("client includes four persistent themes, dice reveal, and public launcher",
   assert.match(html, /class="archive-evidence"/);
   assert.match(styles, /@keyframes diceToss/);
   assert.match(styles, /workspace\.left-collapsed/);
+  assert.match(styles, /v0\.9\.4 · 地下城档案库移动端重排/);
+  assert.match(styles, /workspace\.left-collapsed\.right-collapsed[\s\S]*grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(styles, /html\[data-theme="archive"\] \.table-stage \{ order:1; min-height:0; \}/);
+  assert.match(styles, /html\[data-theme="archive"\] body\.player-mode \.tabs \{ grid-template-columns:repeat\(2,minmax\(0,1fr\)\); \}/);
   assert.match(publicLauncher, /Start-Process.+-Verb RunAs/);
   assert.match(publicLauncher, /ParentProcessId/);
   assert.match(funnelHelper, /funnel --bg 3000/);
@@ -88,7 +92,7 @@ test("server sessions enforce DM and player permissions", async (t) => {
 
   const health = await fetch(`${base}/api/health`);
   assert.equal(health.status, 200);
-  assert.equal((await health.json()).version, "0.9.3");
+  assert.equal((await health.json()).version, "0.9.4");
   const home = await fetch(base);
   assert.equal(home.headers.get("x-content-type-options"), "nosniff");
   assert.match(home.headers.get("content-security-policy"), /frame-ancestors 'none'/);
