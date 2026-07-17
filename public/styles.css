@@ -1759,3 +1759,210 @@ html[data-theme="archive"] .dice-form button { width:42px; font-size:7px; }
   html[data-theme="archive"] .dice-row { grid-column:2; grid-row:2; }
   html[data-theme="archive"] .dice-form { grid-column:1/3; grid-row:3; }
 }
+
+/* v0.9.4 · 地下城档案库移动端重排 */
+@media (max-width:860px) {
+  html[data-theme="archive"] body { overflow-x:hidden; }
+  html[data-theme="archive"] .shell {
+    width:calc(100% - 8px);
+    max-width:calc(100% - 8px);
+    min-height:calc(100svh - 8px);
+    margin:4px;
+    padding:5px;
+  }
+  html[data-theme="archive"] .topbar {
+    height:62px;
+    grid-template-columns:minmax(0,1fr) auto;
+  }
+  html[data-theme="archive"] .brand { min-width:0; padding-left:9px; }
+  html[data-theme="archive"] .brand-mark { flex:0 0 auto; }
+  html[data-theme="archive"] .session-tools { min-width:0; gap:5px; padding-right:7px; }
+  html[data-theme="archive"] .workspace,
+  html[data-theme="archive"] .workspace.left-collapsed,
+  html[data-theme="archive"] .workspace.right-collapsed,
+  html[data-theme="archive"] .workspace.left-collapsed.right-collapsed {
+    width:100%;
+    height:auto;
+    min-height:0;
+    grid-template-columns:minmax(0,1fr);
+    gap:8px;
+    overflow:visible;
+  }
+  html[data-theme="archive"] :is(.table-stage,.left-rail,.right-rail,.bottom-dock) {
+    width:100%;
+    min-width:0;
+    max-width:100%;
+  }
+  html[data-theme="archive"] .table-stage { order:1; min-height:0; }
+  html[data-theme="archive"] .right-rail { order:2; }
+  html[data-theme="archive"] .left-rail { order:3; }
+  html[data-theme="archive"] .scene-bar { min-width:0; padding:0 8px; }
+  html[data-theme="archive"] .scene-bar > div:first-child { min-width:0; }
+  html[data-theme="archive"] .scene-bar h1 {
+    min-width:0;
+    max-width:42vw;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  html[data-theme="archive"] .round-pill { flex:0 0 auto; white-space:nowrap; }
+  html[data-theme="archive"] .map-board {
+    --map-frame-inset-x:10px;
+    --map-frame-inset-y:10px;
+    min-height:clamp(370px,82vw,500px);
+    border-width:5px;
+  }
+  html[data-theme="archive"] .map-board::before { inset:8px; }
+  html[data-theme="archive"] .map-board::after { inset:6px; }
+  html[data-theme="archive"] .map-canvas { border-width:3px; }
+  html[data-theme="archive"] .map-controls { right:6px; bottom:6px; height:40px; }
+  html[data-theme="archive"] .map-controls button { min-width:38px; height:38px; padding:0 6px; }
+  html[data-theme="archive"] .map-controls span { min-width:40px; }
+  html[data-theme="archive"] .combat-strip { grid-template-columns:minmax(0,1fr); gap:6px; }
+  html[data-theme="archive"] .turn-order { min-width:0; overflow-x:auto; }
+  html[data-theme="archive"] .end-turn-button { min-height:44px; }
+
+  html[data-theme="archive"] .right-rail {
+    display:block;
+    min-height:0;
+    padding:0 7px 11px;
+    overflow:visible;
+    border-top-width:4px;
+  }
+  html[data-theme="archive"] .right-rail::before { display:none; }
+  html[data-theme="archive"] .tabs {
+    position:sticky;
+    top:4px;
+    z-index:20;
+    width:100%;
+    height:auto;
+    min-height:52px;
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:5px;
+    padding:6px;
+    border:0;
+    border-bottom:1px solid #9d8e72;
+    background:#d2c3a5;
+  }
+  html[data-theme="archive"] body.player-mode .tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  html[data-theme="archive"] .tab,
+  html[data-theme="archive"] .tab.active {
+    width:auto;
+    min-width:0;
+    min-height:44px;
+    margin:0;
+    padding:6px 4px;
+    border:1px solid #958467;
+    border-left-width:1px;
+    border-bottom:4px solid var(--archive-red);
+    border-radius:2px 2px 0 0;
+    writing-mode:horizontal-tb;
+    box-shadow:none;
+    font-size:10px;
+  }
+  html[data-theme="archive"] .tab:nth-child(2) { border-bottom-color:var(--archive-teal); }
+  html[data-theme="archive"] .tab:nth-child(3) { border-bottom-color:var(--archive-amber); }
+  html[data-theme="archive"] .tab.active { background:#f3e9d1; }
+  html[data-theme="archive"] .tab-panel {
+    width:100%;
+    height:auto;
+    min-width:0;
+    padding:12px 8px 16px;
+    overflow:visible;
+  }
+  html[data-theme="archive"] .archive-roster { max-width:100%; padding:6px; overflow:hidden; }
+  html[data-theme="archive"] .archive-roster-card {
+    width:100%;
+    grid-template-columns:38px minmax(62px,1fr) 58px 38px 42px;
+    gap:3px;
+  }
+  html[data-theme="archive"] .archive-roster-name strong { font-size:11px; }
+  html[data-theme="archive"] .archive-roster-name small,
+  html[data-theme="archive"] .archive-roster-stat small { font-size:7px; }
+  html[data-theme="archive"] .archive-roster-stat b { font-size:10px; }
+  html[data-theme="archive"] .character-hero { grid-template-columns:66px minmax(0,1fr); }
+  html[data-theme="archive"] .character-hero .portrait { width:58px; height:68px; }
+  html[data-theme="archive"] .quick-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  html[data-theme="archive"] .ability-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  html[data-theme="archive"] :is(.journal-card,.enemy-card,.token-editor,.resource-list) { max-width:100%; }
+
+  html[data-theme="archive"] .left-rail {
+    padding:10px;
+    overflow:visible;
+    border-left-width:5px;
+  }
+  html[data-theme="archive"] .rail-section > summary { min-height:44px; font-size:11px; }
+  html[data-theme="archive"] .rail-section .tool-stack {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:6px;
+  }
+  html[data-theme="archive"] .tool-button {
+    min-width:0;
+    min-height:52px;
+    display:grid;
+    grid-template-columns:30px minmax(0,1fr);
+    gap:7px;
+    padding:6px;
+  }
+  html[data-theme="archive"] .tool-button > span { width:28px; height:28px; }
+  html[data-theme="archive"] .tool-button strong { font-size:10px; }
+
+  html[data-theme="archive"] .bottom-dock {
+    height:auto;
+    min-height:0;
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+    padding:10px;
+  }
+  html[data-theme="archive"] .bottom-dock::before { display:none; }
+  html[data-theme="archive"] .log-panel { grid-template-rows:16px 76px 38px; }
+  html[data-theme="archive"] .game-log { height:76px; }
+  html[data-theme="archive"] .chat-form { height:38px; }
+}
+
+@media (max-width:520px) {
+  html[data-theme="archive"] .shell {
+    width:100%;
+    min-height:100svh;
+    margin:0;
+    border-left:0;
+    border-right:0;
+  }
+  html[data-theme="archive"] .brand { gap:7px; padding-left:5px; }
+  html[data-theme="archive"] .brand-mark { width:29px; }
+  html[data-theme="archive"] .brand strong { font-size:16px; }
+  html[data-theme="archive"] .brand small { letter-spacing:.18em; }
+  html[data-theme="archive"] .scene-bar h1 { max-width:38vw; }
+  html[data-theme="archive"] .map-board { min-height:clamp(350px,96vw,430px); }
+  html[data-theme="archive"] .archive-roster-card {
+    grid-template-columns:36px minmax(56px,1fr) 56px 34px 38px;
+    min-height:56px;
+  }
+  html[data-theme="archive"] .archive-roster-card.active::after { display:none; }
+  html[data-theme="archive"] .archive-roster-portrait { width:32px; height:39px; }
+  html[data-theme="archive"] .character-hero { grid-template-columns:60px minmax(0,1fr); padding:8px; }
+  html[data-theme="archive"] .character-hero .portrait { width:52px; height:62px; }
+  html[data-theme="archive"] .character-hero h2 { font-size:15px; }
+  html[data-theme="archive"] .enemy-edit-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  html[data-theme="archive"] .dice-panel {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto;
+    gap:7px;
+  }
+  html[data-theme="archive"] .dice-panel .dock-heading,
+  html[data-theme="archive"] .mode-switch,
+  html[data-theme="archive"] .dice-row,
+  html[data-theme="archive"] .dice-form {
+    width:100%;
+    grid-column:1;
+    grid-row:auto;
+  }
+  html[data-theme="archive"] .mode-switch { height:38px; }
+  html[data-theme="archive"] .mode-switch button { min-height:36px; font-size:9px; }
+  html[data-theme="archive"] .dice-row { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  html[data-theme="archive"] .dice-row button { height:42px; font-size:10px; }
+  html[data-theme="archive"] .dice-form { height:40px; }
+  html[data-theme="archive"] .dice-form button { width:58px; font-size:9px; }
+}
