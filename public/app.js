@@ -14,6 +14,7 @@ let actor = localStorage.getItem(`lantern:${room}:actor`) || "莉娅";
 let role = localStorage.getItem(`lantern:${room}:role`) || "player";
 let sessionToken = sessionStorage.getItem(`lantern:${room}:session`) || "";
 let eventStream = null;
+let realtimeTransport = "sse";
 let reconnectCheckTimer = null;
 let selectedCharacter = null;
 let rollMode = "normal";
@@ -135,6 +136,7 @@ async function loadReleaseMeta() {
   try {
     const response = await fetch("/api/meta");
     const meta = await response.json();
+    realtimeTransport = meta.realtimeTransport || "sse";
     const messages = [];
     if (meta.defaultCredentials) messages.push("服务器仍在使用示例密码 lantern，请在正式邀请玩家前完成首次配置。");
     if (meta.cloudSyncedData) messages.push("数据目录位于云同步文件夹，建议改用本机数据目录，避免数据库同步冲突。");
@@ -757,7 +759,8 @@ function connect() {
   eventStream?.close();
   const url = new URL(api("/api/events"), location.origin);
   url.searchParams.set("session", sessionToken);
-  eventStream = new EventSource(url);
+  if (realtimeTransport === "websocket") url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
+  eventStream = realtimeTransport === "websocket" ? new WebSocket(url) : new EventSource(url);
   eventStream.onmessage = (event) => { state = JSON.parse(event.data); render(); };
   eventStream.onerror = () => {
     $("#connectionBadge").classList.add("offline");
@@ -1112,5 +1115,4 @@ new ResizeObserver(() => {
   renderMap();
 }).observe(mapBoard);
 
-loadReleaseMeta();
-restoreSession();
+loadReleaseMeta().finally(restoreSession);

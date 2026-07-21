@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lantern-table",
+  "main": "cloudflare/worker.mjs",
+  "compatibility_date": "2026-07-21",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/uploads/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "CAMPAIGNS", "class_name": "CampaignRoom" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["CampaignRoom"] }
+  ],
+  "r2_buckets": [
+    { "binding": "UPLOADS", "bucket_name": "lantern-table-uploads" }
+  ]
+}

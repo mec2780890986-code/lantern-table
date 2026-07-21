@@ -8,6 +8,9 @@ node_modules/
 .agents/
 .codex/
 .pnpm-store/
+.npm-cache/
+.wrangler/
+.wrangler-dry-run/
 *.log
 .DS_Store
 Thumbs.db

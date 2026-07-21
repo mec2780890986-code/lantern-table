@@ -27,6 +27,7 @@
 | 自己测试 | Windows 本机启动 | `http://localhost:3000` | 开团时保持运行 |
 | 没有服务器，临时线上开团 | Windows + Tailscale Funnel | 自动生成 `https://…ts.net` | 开团电脑保持开机联网 |
 | 有长期运行的电脑或服务器 | Docker Compose | 自备域名或 Tailscale | 主机持续运行 |
+| 不想维护服务器 | Cloudflare Workers | 自动生成 `https://…workers.dev` | 本地电脑无需保持开机 |
 
 ## 下载项目
 
@@ -208,6 +209,51 @@ tailscale funnel --bg 3000
 ```
 
 不要直接把未加密的 3000 端口暴露给整个互联网。
+
+## 方式四：Cloudflare Workers 部署
+
+这个版本使用 Workers Static Assets、Durable Objects 和 R2。战役状态按房间持久化，图片保存在 R2；部署后不需要让本地电脑保持运行。
+
+### 1. 登录并创建图片桶
+
+需要一个启用了 Workers 的 Cloudflare 账号。进入项目目录后执行：
+
+```bash
+npm install
+npm exec wrangler login
+npm exec wrangler r2 bucket create lantern-table-uploads
+```
+
+### 2. 设置默认房间密码
+
+分别执行下面两条命令，并按提示输入不同的长密码。建议至少 16 个字符。
+
+```bash
+npm exec wrangler secret put ROOM_KEY
+npm exec wrangler secret put DM_KEY
+```
+
+这两个密码只用于默认房间 `emberfall`。之后由 DM 在登录窗口创建的新房间使用各自的房间密码和 DM 密码。
+
+### 3. 部署
+
+```bash
+npm run cloudflare:deploy
+```
+
+命令结束时会显示 `https://lantern-table.<你的子域>.workers.dev`。默认房间地址为：
+
+```text
+https://lantern-table.<你的子域>.workers.dev/?room=emberfall
+```
+
+本地预览使用：
+
+```bash
+npm run cloudflare:dev
+```
+
+Cloudflare 版和本机 SQLite 版的数据互不相通。迁移战役时，在旧版本设置中导出完整战役包，再到新版本导入。
 
 ## Docker 环境变量
 
