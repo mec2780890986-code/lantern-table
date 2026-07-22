@@ -15,8 +15,5 @@
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["CampaignRoom"] }
-  ],
-  "r2_buckets": [
-    { "binding": "UPLOADS", "bucket_name": "lantern-table-uploads" }
   ]
 }

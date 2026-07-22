@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { bundleFormat, bundleVersion, maxUploadBytes, roomUploadQuotaBytes, version } from "../app-config.mjs";
+import { joinChunks, referencedAssetFilenames, splitChunks } from "./assets.mjs";
 import { applyAction, stateForSession } from "./game-actions.mjs";
 import { initialState, normalizeState } from "./initial-state.mjs";
 
@@ -86,6 +87,41 @@ export class CampaignRoom extends DurableObject {
   async save(state) {
     state.updatedAt = new Date().toISOString();
     await this.ctx.storage.put("state", state);
+    await this.cleanupAssets(state);
+  }
+
+  async uploadUsage() {
+    const metadata = await this.ctx.storage.list({ prefix: "asset-meta:" });
+    return [...metadata.values()].reduce((total, asset) => total + Number(asset?.size || 0), 0);
+  }
+
+  async putAsset(filename, bytes, contentType) {
+    const chunks = splitChunks(bytes);
+    const entries = Object.fromEntries(chunks.map((chunk, index) => [`asset-chunk:${filename}:${index}`, chunk]));
+    entries[`asset-meta:${filename}`] = { chunks: chunks.length, contentType, createdAt: Date.now(), size: bytes.byteLength };
+    await this.ctx.storage.put(entries);
+  }
+
+  async cleanupAssets(state, graceMs = 600_000) {
+    const referenced = referencedAssetFilenames(state);
+    const metadata = await this.ctx.storage.list({ prefix: "asset-meta:" });
+    const keys = [];
+    for (const [key, asset] of metadata) {
+      const filename = key.slice("asset-meta:".length);
+      if (referenced.has(filename) || Date.now() - Number(asset?.createdAt || 0) < graceMs) continue;
+      keys.push(key, ...Array.from({ length: Number(asset?.chunks || 0) }, (_, index) => `asset-chunk:${filename}:${index}`));
+    }
+    for (let offset = 0; offset < keys.length; offset += 128) await this.ctx.storage.delete(keys.slice(offset, offset + 128));
+  }
+
+  async getAsset(filename) {
+    const metadata = await this.ctx.storage.get(`asset-meta:${filename}`);
+    if (!metadata || !Number.isInteger(metadata.chunks) || metadata.chunks < 1) return null;
+    const keys = Array.from({ length: metadata.chunks }, (_, index) => `asset-chunk:${filename}:${index}`);
+    const stored = await this.ctx.storage.get(keys);
+    const chunks = keys.map((key) => stored.get(key));
+    if (chunks.some((chunk) => !chunk)) return null;
+    return { bytes: joinChunks(chunks), contentType: metadata.contentType, size: metadata.size };
   }
 
   async session(request, id, url) {
@@ -146,17 +182,12 @@ export class CampaignRoom extends DurableObject {
     const bytes = new Uint8Array(await request.arrayBuffer());
     if (bytes.length > maxUploadBytes) return json(413, { error: "图片不能超过 8 MB" });
     if (!imageType(bytes, contentType)) return json(400, { error: "图片内容与文件格式不匹配" });
-    let usage = 0;
-    let cursor;
-    do {
-      const listed = await this.env.UPLOADS.list({ prefix: `${id}/`, cursor });
-      usage += listed.objects.reduce((total, object) => total + object.size, 0);
-      cursor = listed.truncated ? listed.cursor : undefined;
-    } while (cursor && usage + bytes.length <= roomUploadQuotaBytes);
+    await this.cleanupAssets(await this.state(id));
+    const usage = await this.uploadUsage();
     if (usage + bytes.length > roomUploadQuotaBytes) return json(413, { error: "这个房间的图片已接近 250 MB，请先导出备份并清理旧素材" });
     const extension = contentType === "image/png" ? ".png" : contentType === "image/webp" ? ".webp" : ".jpg";
     const filename = `${Date.now()}-${crypto.randomUUID().slice(0, 6)}${extension}`;
-    await this.env.UPLOADS.put(`${id}/${filename}`, bytes, { httpMetadata: { contentType } });
+    await this.putAsset(filename, bytes, contentType);
     return json(201, { url: `/uploads/${id}/${filename}` });
   }
 
@@ -165,8 +196,8 @@ export class CampaignRoom extends DurableObject {
     const urls = [...new Set([state.scene.mapUrl, ...state.tokens.map((item) => item.imageUrl), ...state.characters.map((item) => item.portraitUrl)].filter((url) => String(url || "").startsWith(`/uploads/${id}/`)))];
     const assets = [];
     for (const url of urls) {
-      const object = await this.env.UPLOADS.get(url.slice("/uploads/".length));
-      if (object) assets.push({ url, contentType: object.httpMetadata?.contentType || "application/octet-stream", data: bytesToBase64(new Uint8Array(await object.arrayBuffer())) });
+      const asset = await this.getAsset(url.split("/").at(-1));
+      if (asset) assets.push({ url, contentType: asset.contentType || "application/octet-stream", data: bytesToBase64(asset.bytes) });
     }
     return { format: bundleFormat, version: bundleVersion, exportedAt: new Date().toISOString(), state, assets };
   }
@@ -176,14 +207,17 @@ export class CampaignRoom extends DurableObject {
     if (!bundle.state || typeof bundle.state !== "object") throw new Error("备份文件缺少战役数据");
     const state = normalizeState(bundle.state); state.id = id;
     const replacements = new Map();
+    let usage = await this.uploadUsage();
     for (const [index, asset] of (Array.isArray(bundle.assets) ? bundle.assets : []).slice(0, 80).entries()) {
       if (!/^image\/(png|jpeg|webp)$/.test(String(asset.contentType || ""))) continue;
       const bytes = base64ToBytes(String(asset.data || ""));
       if (!bytes.length || bytes.length > 6_000_000 || !imageType(bytes, asset.contentType)) continue;
       const extension = asset.contentType === "image/png" ? ".png" : asset.contentType === "image/webp" ? ".webp" : ".jpg";
-      const key = `${id}/restored-${Date.now()}-${index}${extension}`;
-      await this.env.UPLOADS.put(key, bytes, { httpMetadata: { contentType: asset.contentType } });
-      replacements.set(String(asset.url), `/uploads/${key}`);
+      if (usage + bytes.length > roomUploadQuotaBytes) continue;
+      const filename = `restored-${Date.now()}-${index}${extension}`;
+      await this.putAsset(filename, bytes, asset.contentType);
+      usage += bytes.length;
+      replacements.set(String(asset.url), `/uploads/${id}/${filename}`);
     }
     if (replacements.has(state.scene.mapUrl)) state.scene.mapUrl = replacements.get(state.scene.mapUrl);
     for (const token of state.tokens) if (replacements.has(token.imageUrl)) token.imageUrl = replacements.get(token.imageUrl);
@@ -202,6 +236,12 @@ export class CampaignRoom extends DurableObject {
     try {
       const url = new URL(request.url);
       const id = safeCampaign(url.searchParams.get("campaign"));
+      if (request.method === "GET" && url.pathname.startsWith("/uploads/")) {
+        const filename = url.pathname.split("/").at(-1);
+        const asset = await this.getAsset(filename);
+        if (!asset) return json(404, { error: "文件不存在" });
+        return new Response(asset.bytes, { headers: { ...securityHeaders, "content-type": asset.contentType, "cache-control": "public, max-age=86400" } });
+      }
       if (request.method === "POST" && url.pathname === "/api/session") return await this.createSession(request, id);
       const session = await this.session(request, id, url);
       if (request.method === "GET" && url.pathname === "/api/session") return json(200, { actor: session.actor, role: session.role, expiresAt: session.expiresAt });
@@ -253,10 +293,9 @@ export default {
     if (url.pathname === "/api/health") return json(200, { status: "ok", version, platform: "cloudflare" });
     if (url.pathname === "/api/meta") return json(200, { version, defaultCredentials: !env.DM_KEY || !env.ROOM_KEY || env.DM_KEY === "lantern" || env.ROOM_KEY === "lantern", cloudSyncedData: false, uploadLimitMb: 8, roomQuotaMb: 250, realtimeTransport: "websocket" });
     if (url.pathname.startsWith("/uploads/")) {
-      const object = await env.UPLOADS.get(decodeURIComponent(url.pathname.slice("/uploads/".length)));
-      if (!object) return json(404, { error: "文件不存在" });
-      const headers = new Headers(securityHeaders); object.writeHttpMetadata(headers); headers.set("etag", object.httpEtag); headers.set("cache-control", "public, max-age=86400");
-      return new Response(object.body, { headers });
+      const campaign = safeCampaign(decodeURIComponent(url.pathname.split("/")[2] || ""));
+      url.searchParams.set("campaign", campaign);
+      return env.CAMPAIGNS.getByName(campaign).fetch(new Request(url, request));
     }
     if (url.pathname.startsWith("/api/")) return env.CAMPAIGNS.getByName(safeCampaign(url.searchParams.get("campaign"))).fetch(request);
     return env.ASSETS.fetch(request);

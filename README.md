@@ -212,16 +212,15 @@ tailscale funnel --bg 3000
 
 ## 方式四：Cloudflare Workers 部署
 
-这个版本使用 Workers Static Assets、Durable Objects 和 R2。战役状态按房间持久化，图片保存在 R2；部署后不需要让本地电脑保持运行。
+这个版本使用 Workers Static Assets 和 Durable Objects。战役状态与图片按房间持久化；图片会被分块保存，因此不需要开通 R2、绑定银行卡，也不需要让本地电脑保持运行。
 
-### 1. 登录并创建图片桶
+### 1. 登录
 
 需要一个启用了 Workers 的 Cloudflare 账号。进入项目目录后执行：
 
 ```bash
 npm install
 npm exec wrangler login
-npm exec wrangler r2 bucket create lantern-table-uploads
 ```
 
 ### 2. 设置默认房间密码
